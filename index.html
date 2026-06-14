@@ -9,197 +9,208 @@
   <meta name="theme-color" content="#0c1628">
   <title>নামায সময় — ঢাকা</title>
   <style>
-    /* ─────────────────────────────────────────────
+    /* ───────────────────────────────────────────
        DESIGN TOKENS
-    ───────────────────────────────────────────── */
+    ─────────────────────────────────────────── */
     :root {
       --bg:           #0c1628;
       --surface:      #162338;
       --surface2:     #1e3050;
       --border:       rgba(255,255,255,0.10);
-      --border2:      rgba(255,255,255,0.18);
+      --border2:      rgba(255,255,255,0.20);
       --amber:        #f5a623;
-      --amber-dim:    rgba(245,166,35,0.18);
       --gold:         #ffd24c;
       --teal:         #5cd8d0;
-      --teal-dim:     rgba(92,216,208,0.15);
       --rose:         #e85c7a;
-      --rose-dim:     rgba(232,92,122,0.18);
       --green:        #4ade80;
-      --green-dim:    rgba(74,222,128,0.15);
       --purple:       #a78bfa;
-      --purple-dim:   rgba(167,139,250,0.15);
-      --muted:        rgba(220,230,255,0.50);
-      --muted2:       rgba(220,230,255,0.30);
+      --muted:        rgba(220,230,255,0.55);
+      --muted2:       rgba(220,230,255,0.32);
       --text:         #eef2ff;
-      --card-radius:  22px;
-      --item-radius:  16px;
+      --card-r:       22px;
+      --row-r:        16px;
     }
 
-    /* ─── RESET ─────────────────────────────── */
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { height: 100%; -webkit-text-size-adjust: 100%; }
-    body { font-family: -apple-system, 'Noto Sans Bengali', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; font-size: 18px; line-height: 1.4; }
-    button { font-family: inherit; }
+    /* ── RESET ── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html { height:100%; -webkit-text-size-adjust:100%; }
+    body { font-family:-apple-system,'Noto Sans Bengali','Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; font-size:20px; line-height:1.45; }
+    button { font-family:inherit; }
+    * { touch-action:manipulation; }
 
-    /* ─── SAFE-AREA WRAPPER ─────────────────── */
-    .safe-wrap {
-      padding-top: max(env(safe-area-inset-top, 0px), 12px);
-      padding-bottom: max(env(safe-area-inset-bottom, 0px), 24px);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
-    }
-    .container { max-width: 414px; margin: 0 auto; padding: 0 16px 32px; }
+    /* ── SAFE-AREA WRAPPER ── */
+    .safe-wrap { padding-top:max(env(safe-area-inset-top,0px),14px); padding-bottom:max(env(safe-area-inset-bottom,0px),28px); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
+    .container { max-width:440px; margin:0 auto; padding:0 16px 36px; }
 
-    /* ─── LOADING & ERROR ───────────────────── */
-    .loading-screen { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; z-index: 200; transition: opacity 0.5s; }
-    .loading-screen.hidden { opacity: 0; pointer-events: none; }
-    .spinner { width: 48px; height: 48px; border: 3px solid var(--border2); border-top-color: var(--amber); border-radius: 50%; animation: spin 0.9s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loading-text { font-size: 20px; color: var(--muted); }
+    /* ── LOADING ── */
+    .loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; z-index:200; transition:opacity 0.5s; }
+    .loading-screen.hidden { opacity:0; pointer-events:none; }
+    .spinner { width:52px; height:52px; border:3px solid var(--border2); border-top-color:var(--amber); border-radius:50%; animation:spin 0.9s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-text { font-size:22px; color:var(--muted); }
 
-    .error-banner { background: rgba(232,92,122,0.18); border: 1px solid rgba(232,92,122,0.4); border-radius: var(--item-radius); padding: 16px 18px; font-size: 18px; margin-bottom: 16px; display: none; line-height: 1.5; }
-    .retry-btn { display: inline-block; margin-top: 12px; background: var(--rose); border: none; color: #fff; padding: 10px 22px; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; min-height: 48px; }
+    /* ── ERROR ── */
+    .error-banner { background:rgba(232,92,122,0.16); border:1px solid rgba(232,92,122,0.45); border-radius:var(--row-r); padding:18px 20px; font-size:20px; margin-bottom:16px; display:none; line-height:1.6; }
+    .retry-btn { display:inline-flex; align-items:center; justify-content:center; margin-top:14px; background:var(--rose); border:none; color:#fff; padding:0 26px; height:60px; border-radius:14px; font-size:20px; font-weight:700; cursor:pointer; width:100%; }
 
-    /* ─── HEADER ────────────────────────────── */
-    .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 12px; }
-    .app-title { font-size: 22px; font-weight: 800; letter-spacing: 0.3px; color: var(--text); }
-    .app-location { font-size: 15px; color: var(--muted); margin-top: 2px; }
-    .clock-block { text-align: right; }
-    .clock-digits { font-size: 48px; font-weight: 200; letter-spacing: 2px; line-height: 1; color: var(--text); }
-    .clock-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }
-    .clock-period { font-size: 16px; font-weight: 700; color: var(--amber); letter-spacing: 1px; }
-    .clock-sec { font-size: 14px; color: var(--muted); margin-top: 3px; text-align: right; }
+    /* ── HEADER ── */
+    .header { display:flex; justify-content:space-between; align-items:center; padding:14px 0 10px; gap:12px; }
+    .header-left .app-title { font-size:24px; font-weight:800; color:var(--text); }
+    .header-left .app-location { font-size:15px; color:var(--muted); margin-top:2px; }
+    .clock-block { text-align:right; flex-shrink:0; }
+    .clock-row { display:flex; align-items:baseline; justify-content:flex-end; gap:7px; }
+    .clock-digits { font-size:54px; font-weight:200; letter-spacing:2px; line-height:1; color:var(--text); }
+    .clock-period { font-size:18px; font-weight:800; color:var(--amber); letter-spacing:0.5px; }
+    .clock-sec { font-size:15px; color:var(--muted); margin-top:3px; text-align:right; }
 
-    /* ─── DATE BAR ──────────────────────────── */
-    .date-bar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 12px 0; margin-bottom: 18px; }
-    .date-bn { font-size: 17px; font-weight: 600; }
-    .date-hijri { font-size: 14px; color: var(--muted); margin-top: 3px; }
-    .loc-pill { background: var(--surface); border: 1px solid var(--border2); border-radius: 24px; padding: 7px 16px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    /* ── DATE BAR ── */
+    .date-bar { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:13px 0; margin-bottom:18px; gap:10px; }
+    .date-bn { font-size:18px; font-weight:600; }
+    .date-hijri { font-size:15px; color:var(--muted); margin-top:4px; }
+    .loc-pill { background:var(--surface); border:1px solid var(--border2); border-radius:24px; padding:8px 18px; font-size:16px; font-weight:700; white-space:nowrap; flex-shrink:0; }
 
-    /* ─── CURRENT WAQT HERO CARD ────────────── */
-    .hero-card { border-radius: var(--card-radius); padding: 22px 22px 18px; margin-bottom: 14px; position: relative; overflow: hidden; min-height: 160px; transition: background 0.6s; }
-    .hero-card::before { content: ''; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.04); }
-    .hero-card::after { content: ''; position: absolute; bottom: -40px; left: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.03); }
-    .hero-card.mode-prayer   { background: linear-gradient(140deg, #c43058 0%, #8a1a2e 100%); }
-    .hero-card.mode-between  { background: linear-gradient(140deg, #1a3d6a 0%, #0c1e3a 100%); }
-    .hero-card.mode-forbidden{ background: linear-gradient(140deg, #b84020 0%, #7a2510 100%); }
+    /* ── HERO CARD (current waqt) ── */
+    .hero-card { border-radius:var(--card-r); padding:24px 22px 20px; margin-bottom:14px; position:relative; overflow:hidden; min-height:172px; transition:background 0.6s; }
+    .hero-card::before { content:''; position:absolute; top:-70px; right:-70px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.04); pointer-events:none; }
+    .hero-card.mode-prayer    { background:linear-gradient(140deg,#c43058 0%,#8a1a2e 100%); }
+    .hero-card.mode-between   { background:linear-gradient(140deg,#1a3d6a 0%,#0c1e3a 100%); }
+    .hero-card.mode-forbidden { background:linear-gradient(140deg,#b84020 0%,#7a2510 100%); }
+    .hero-live { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:700; opacity:0.90; margin-bottom:8px; }
+    .live-dot { width:10px; height:10px; border-radius:50%; background:#fff; animation:livepulse 1.8s infinite; flex-shrink:0; }
+    @keyframes livepulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.75)} }
+    .hero-type-badge { display:inline-block; font-size:14px; font-weight:700; background:rgba(255,255,255,0.18); border-radius:20px; padding:3px 12px; margin-bottom:6px; letter-spacing:0.3px; }
+    .hero-name { font-size:60px; font-weight:800; line-height:1.05; margin:2px 0 10px; }
+    .hero-time { font-size:19px; opacity:0.88; font-weight:500; margin-bottom:6px; }
+    .hero-remaining { font-size:18px; opacity:0.82; margin-bottom:14px; }
+    .progress-track { height:7px; background:rgba(255,255,255,0.20); border-radius:4px; overflow:hidden; }
+    .progress-fill { height:100%; background:rgba(255,255,255,0.75); border-radius:4px; transition:width 1s linear; }
 
-    .hero-live { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; opacity: 0.9; margin-bottom: 8px; }
-    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: livepulse 1.8s infinite; flex-shrink: 0; }
-    @keyframes livepulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
-    .hero-name { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 4px 0 8px; }
-    .hero-time { font-size: 18px; opacity: 0.88; margin-bottom: 14px; font-weight: 500; }
-    .hero-remaining { font-size: 17px; opacity: 0.82; margin-bottom: 12px; }
-    .progress-track { height: 6px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
-    .progress-fill { height: 100%; background: rgba(255,255,255,0.75); border-radius: 4px; transition: width 1s linear; }
+    /* ── NEXT PRAYER STRIP ── */
+    .next-strip { background:var(--surface); border:1px solid var(--border2); border-radius:var(--row-r); padding:18px 20px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; min-height:86px; }
+    .next-label { font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:1.2px; font-weight:700; margin-bottom:6px; }
+    .next-name { font-size:26px; font-weight:800; }
+    .next-type { font-size:14px; color:var(--muted); margin-top:3px; }
+    .next-at   { font-size:18px; color:var(--teal); font-weight:700; margin-top:4px; }
+    .next-right { text-align:right; flex-shrink:0; }
+    .next-cd-label { font-size:13px; color:var(--muted); font-weight:600; margin-bottom:4px; }
+    .next-countdown { font-size:38px; font-weight:300; letter-spacing:1.5px; color:var(--gold); }
 
-    /* ─── NEXT PRAYER STRIP ─────────────────── */
-    .next-strip { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--item-radius); padding: 16px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; min-height: 72px; }
-    .next-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; margin-bottom: 5px; }
-    .next-name { font-size: 22px; font-weight: 700; }
-    .next-at   { font-size: 16px; color: var(--teal); font-weight: 600; margin-top: 3px; }
-    .next-countdown { font-size: 30px; font-weight: 300; letter-spacing: 1px; color: var(--gold); text-align: right; }
+    /* ── SEHRI / IFTAR ── */
+    .section-title { font-size:17px; font-weight:800; color:var(--muted); margin:24px 0 13px; display:flex; align-items:center; gap:10px; }
+    .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+    .si-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+    .si-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--row-r); padding:18px 16px; }
+    .si-card.si-warn { border-color:rgba(255,180,0,0.55); background:rgba(245,166,35,0.12); }
+    .si-card.si-soon { border-color:rgba(74,222,128,0.55); background:rgba(74,222,128,0.10); }
+    .si-card-icon  { font-size:28px; margin-bottom:9px; line-height:1; }
+    .si-card-title { font-size:15px; color:var(--muted); font-weight:700; letter-spacing:0.4px; margin-bottom:6px; }
+    .si-card-time  { font-size:23px; font-weight:700; line-height:1.2; }
+    .si-card-time.warn-color { color:var(--gold); }
+    .si-card-time.soon-color { color:var(--green); }
+    .day-badge { display:inline-block; margin-top:7px; font-size:14px; font-weight:700; padding:4px 12px; border-radius:20px; background:rgba(255,255,255,0.12); color:var(--text); }
+    .day-badge.today    { background:rgba(74,222,128,0.25); color:var(--green); }
+    .day-badge.tomorrow { background:rgba(92,216,208,0.22); color:var(--teal); }
+    .si-alert { grid-column:span 2; background:rgba(255,180,0,0.15); border:1px solid rgba(255,180,0,0.45); border-radius:var(--row-r); padding:14px 18px; font-size:19px; font-weight:700; color:var(--gold); display:flex; align-items:center; gap:10px; }
+    .si-alert.hidden { display:none; }
+    .iftar-cd-row { grid-column:span 2; background:var(--surface); border:1px solid var(--border); border-radius:var(--row-r); padding:16px 20px; display:flex; justify-content:space-between; align-items:center; min-height:70px; }
+    .iftar-cd-row.soon { border-color:rgba(74,222,128,0.5); background:rgba(74,222,128,0.08); }
+    .iftar-cd-label { font-size:17px; color:var(--muted); font-weight:600; }
+    .iftar-cd-val   { font-size:28px; font-weight:400; letter-spacing:1.5px; }
+    .iftar-cd-val.soon { color:var(--green); }
 
-    /* ─── SEHRI / IFTAR SECTION ─────────────── */
-    .section-title { font-size: 16px; font-weight: 700; color: var(--muted); margin: 22px 0 12px; display: flex; align-items: center; gap: 10px; }
-    .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .si-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-    .si-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--item-radius); padding: 16px 14px; position: relative; overflow: hidden; }
-    .si-card.si-warn  { border-color: rgba(255,180,0,0.55); background: rgba(245,166,35,0.12); }
-    .si-card.si-soon  { border-color: rgba(74,222,128,0.55); background: rgba(74,222,128,0.10); }
-    .si-card-icon  { font-size: 26px; margin-bottom: 8px; line-height: 1; }
-    .si-card-title { font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .si-card-time  { font-size: 21px; font-weight: 700; line-height: 1.2; }
-    .si-card-time.warn-color  { color: var(--gold); }
-    .si-card-time.soon-color  { color: var(--green); }
-    .day-badge { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: rgba(255,255,255,0.12); color: var(--text); }
-    .day-badge.today     { background: rgba(74,222,128,0.25); color: var(--green); }
-    .day-badge.tomorrow  { background: rgba(92,216,208,0.22); color: var(--teal); }
-    .si-alert { grid-column: span 2; background: rgba(255,180,0,0.15); border: 1px solid rgba(255,180,0,0.45); border-radius: var(--item-radius); padding: 13px 16px; font-size: 18px; font-weight: 600; color: var(--gold); display: flex; align-items: center; gap: 10px; }
-    .si-alert.hidden { display: none; }
-    .iftar-countdown-row { grid-column: span 2; background: var(--surface); border: 1px solid var(--border); border-radius: var(--item-radius); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; min-height: 64px; }
-    .iftar-countdown-row.soon { border-color: rgba(74,222,128,0.5); background: rgba(74,222,128,0.08); }
-    .iftar-cd-label { font-size: 16px; color: var(--muted); font-weight: 600; }
-    .iftar-cd-val { font-size: 26px; font-weight: 400; letter-spacing: 1.5px; color: var(--text); }
-    .iftar-cd-val.soon { color: var(--green); }
+    /* ── SCHEDULE HEADER ── */
+    .sched-header { margin:26px 0 14px; padding-bottom:13px; border-bottom:1px solid var(--border); }
+    .sched-title-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .sched-title-row h3 { font-size:17px; font-weight:800; color:var(--muted); margin:0; }
+    .sched-nav-row { display:flex; align-items:center; gap:8px; }
+    .date-nav-label { font-size:17px; font-weight:700; flex:1; }
+    .date-btn { background:var(--surface2); border:1px solid var(--border2); color:var(--text); width:48px; height:48px; border-radius:10px; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .date-btn:active { background:var(--border); }
+    .date-input { background:var(--surface); border:1px solid var(--border2); color:var(--text); padding:0 10px; height:48px; border-radius:10px; font-family:inherit; font-size:15px; color-scheme:dark; outline:none; }
 
-    /* ─── DYNAMIC SCHEDULE HEADER ───────────── */
-    .schedule-header { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .schedule-header .title-wrap { display: flex; align-items: center; gap: 10px; }
-    .schedule-header h3 { font-size: 16px; font-weight: 700; color: var(--muted); margin: 0; }
-    .date-controls { display: flex; align-items: center; gap: 6px; }
-    .date-btn { background: var(--surface2); border: 1px solid var(--border2); color: var(--text); width: 34px; height: 34px; border-radius: 8px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-    .date-btn:active { background: var(--border); }
-    .date-input { background: var(--surface); border: 1px solid var(--border2); color: var(--text); padding: 0 8px; height: 34px; border-radius: 8px; font-family: inherit; font-size: 13px; color-scheme: dark; outline: none; }
+    /* ── WAQT GRID ── */
+    .waqt-grid { display:flex; flex-direction:column; gap:10px; }
+    .waqt-row { background:var(--surface); border:1px solid var(--border); border-radius:var(--row-r); padding:16px 18px; display:flex; justify-content:space-between; align-items:center; min-height:78px; transition:background 0.3s, border-color 0.3s, opacity 0.3s; }
+    .waqt-row.farz-row    { border-left:4px solid var(--amber); }
+    .waqt-row.nafl-row    { border-left:4px solid var(--teal); }
+    .waqt-row.forb-row    { border-left:4px solid var(--rose); }
+    .waqt-row.active-row  { background:rgba(196,48,88,0.28); border-color:rgba(220,60,100,0.65); }
+    .waqt-row.forb-active { background:rgba(184,64,32,0.22); border-color:rgba(220,100,60,0.55); }
+    .waqt-row.next-row    { background:rgba(92,216,208,0.10); border-color:rgba(92,216,208,0.42); }
+    .waqt-row.passed      { opacity:0.35; }
 
-    /* ─── WAQT GRID ─────────────────────────── */
-    .waqt-grid { display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
-    .waqt-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--item-radius); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; min-height: 68px; transition: background 0.3s, border-color 0.3s, opacity 0.3s; }
-    .waqt-row.active-row    { background: rgba(192,48,88,0.28); border-color: rgba(220,60,100,0.65); }
-    .waqt-row.forbidden-row { background: rgba(184,64,32,0.22); border-color: rgba(220,100,60,0.55); }
-    .waqt-row.next-row      { background: rgba(92,216,208,0.10); border-color: rgba(92,216,208,0.40); }
-    .waqt-row.passed        { opacity: 0.38; }
+    .waqt-left  { display:flex; align-items:center; gap:14px; }
+    .waqt-icon  { font-size:28px; width:36px; text-align:center; flex-shrink:0; }
+    .waqt-bn    { font-size:24px; font-weight:700; }
+    .waqt-desc  { font-size:15px; color:var(--muted); margin-top:3px; }
+    .waqt-right { text-align:right; flex-shrink:0; }
+    .waqt-time  { font-size:22px; font-weight:700; }
+    .waqt-end   { font-size:15px; color:var(--muted); margin-top:4px; }
 
-    .waqt-left   { display: flex; align-items: center; gap: 12px; }
-    .waqt-icon   { font-size: 26px; width: 34px; text-align: center; flex-shrink: 0; }
-    .waqt-bn     { font-size: 22px; font-weight: 700; }
-    .waqt-desc   { font-size: 15px; color: var(--muted); margin-top: 2px; }
-    .waqt-right  { text-align: right; flex-shrink: 0; }
-    .waqt-time   { font-size: 20px; font-weight: 600; }
-    .waqt-end    { font-size: 14px; color: var(--muted); margin-top: 3px; }
+    .waqt-tag { display:inline-block; font-size:14px; font-weight:800; padding:4px 12px; border-radius:20px; margin-top:6px; }
+    .tag-active { background:rgba(220,60,100,0.4); color:#ffaabb; }
+    .tag-next   { background:rgba(92,216,208,0.3); color:var(--teal); }
+    .tag-forb   { background:rgba(220,100,60,0.35); color:#ffcaa8; }
 
-    .waqt-tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 5px; }
-    .tag-active    { background: rgba(220,60,100,0.4); color: #ffaabb; }
-    .tag-next      { background: rgba(92,216,208,0.3); color: var(--teal); }
-    .tag-forbidden { background: rgba(220,100,60,0.35); color: #ffcaa8; }
+    /* ── NIGHT BLOCK (Isha + Tahajjud grouped) ── */
+    .night-block { background:var(--surface); border:1px solid var(--border); border-radius:var(--card-r); overflow:hidden; }
+    .night-block.active-isha  { border-color:rgba(220,60,100,0.65); }
+    .night-block.active-tahaj { border-color:rgba(167,139,250,0.65); }
+    .night-block.next-isha    { border-color:rgba(92,216,208,0.42); }
+    .night-block.next-tahaj   { border-color:rgba(92,216,208,0.42); }
+    .nb-header { background:rgba(255,255,255,0.05); border-bottom:1px solid var(--border); padding:12px 18px; font-size:15px; font-weight:800; color:var(--muted); letter-spacing:0.4px; display:flex; align-items:center; gap:9px; }
+    .nb-row { display:flex; justify-content:space-between; align-items:center; padding:16px 18px; min-height:78px; }
+    .nb-row + .nb-row { border-top:1px dashed var(--border); }
+    .nb-row.active-row   { background:rgba(196,48,88,0.22); }
+    .nb-row.active-tahaj { background:rgba(167,139,250,0.12); }
+    .nb-row.passed       { opacity:0.35; }
+    .nb-row.next-row     { background:rgba(92,216,208,0.10); }
 
-    /* ─── NIGHT BRIDGE (Isha → Tahajjud) ───── */
-    .night-bridge { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); overflow: hidden; position: relative; }
-    .night-bridge.active-isha   { border-color: rgba(220,60,100,0.65); }
-    .night-bridge.active-tahaj  { border-color: rgba(167,139,250,0.65); }
-    .night-bridge.next-isha     { border-color: rgba(92,216,208,0.40); }
-    .night-bridge.next-tahaj    { border-color: rgba(92,216,208,0.40); }
-    .nb-header { background: rgba(255,255,255,0.05); border-bottom: 1px solid var(--border); padding: 11px 16px; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
-    .nb-prayer-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; min-height: 68px; }
-    .nb-prayer-row + .nb-prayer-row { border-top: 1px dashed var(--border); }
-    .nb-prayer-row.active-row    { background: rgba(192,48,88,0.22); }
-    .nb-prayer-row.active-tahaj  { background: rgba(167,139,250,0.12); }
-    .nb-prayer-row.passed        { opacity: 0.38; }
+    /* ── QIBLA ── */
+    .qibla-btn { width:100%; margin-top:26px; background:linear-gradient(135deg,#1a5c48,#0e3328); border:1px solid rgba(80,200,170,0.38); color:#fff; border-radius:var(--row-r); padding:0 22px; font-size:20px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:14px; cursor:pointer; min-height:72px; }
+    .qibla-btn:active { opacity:0.75; }
+    .qibla-panel { margin-top:12px; background:var(--surface); border:1px solid var(--border); border-radius:var(--card-r); padding:22px 18px 26px; text-align:center; display:none; }
+    .qibla-panel.open { display:block; }
 
-    .nb-timeline { margin: 0 16px 16px; }
-    .nb-bar-wrap { height: 32px; border-radius: 16px; overflow: hidden; display: flex; position: relative; }
-    .nb-seg-isha { background: linear-gradient(90deg, #c03060, #e06080); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.9); white-space: nowrap; overflow: hidden; min-width: 48px; transition: width 1s linear; }
-    .nb-seg-tahaj { background: linear-gradient(90deg, #6040c8, #a070f8); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.9); white-space: nowrap; overflow: hidden; min-width: 48px; transition: width 1s linear; }
-    .nb-cursor { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; border-radius: 2px; box-shadow: 0 0 6px rgba(255,255,255,0.8); transition: left 1s linear; pointer-events: none; }
-    .nb-bar-labels { display: flex; justify-content: space-between; margin-top: 7px; }
-    .nb-bar-labels span { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .nb-pivot-label { position: absolute; top: -22px; font-size: 12px; color: rgba(255,255,255,0.6); transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+    /* ── COMPASS ── */
+    .compass-wrap { width:260px; height:260px; margin:0 auto 22px; position:relative; }
+    .compass-ring { width:100%; height:100%; border-radius:50%; border:2px solid rgba(255,255,255,0.22); background:radial-gradient(circle at center,rgba(255,255,255,0.06),transparent 70%); position:relative; overflow:hidden; }
+    .compass-n { position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:16px; font-weight:900; color:var(--rose); }
+    .compass-s { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); font-size:14px; font-weight:800; color:var(--muted); }
+    .compass-e { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:14px; font-weight:800; color:var(--muted); }
+    .compass-w { position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:14px; font-weight:800; color:var(--muted); }
+    .compass-cross-h { position:absolute; top:50%; left:10%; right:10%; height:1px; background:rgba(255,255,255,0.10); margin-top:-0.5px; }
+    .compass-cross-v { position:absolute; left:50%; top:10%; bottom:10%; width:1px; background:rgba(255,255,255,0.10); margin-left:-0.5px; }
+    /* Phone top indicator */
+    .phone-arrow { position:absolute; top:4px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .phone-arrow-tri { width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:18px solid var(--amber); }
+    .phone-arrow-lbl { font-size:11px; font-weight:700; color:var(--amber); letter-spacing:0.5px; }
+    /* Qibla needle */
+    .qibla-needle { position:absolute; top:50%; left:50%; width:5px; height:40%; background:linear-gradient(to top,var(--green) 0%,#a0ffcc 100%); border-radius:5px 5px 2px 2px; transform-origin:bottom center; transform:translate(-50%,-100%) rotate(0deg); transition:transform 0.15s linear; }
+    .needle-kaaba { position:absolute; top:-26px; left:50%; transform:translateX(-50%); font-size:22px; }
+    .compass-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; background:#fff; border-radius:50%; border:2px solid var(--bg); }
 
-    /* ─── QIBLA ─────────────────────────────── */
-    .qibla-btn { width: 100%; margin-top: 24px; background: linear-gradient(135deg, #1a5c48, #0e3328); border: 1px solid rgba(80,200,170,0.35); color: #fff; border-radius: var(--item-radius); padding: 18px 20px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; min-height: 60px; }
-    .qibla-btn:active { opacity: 0.78; }
-    .qibla-panel { margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-radius); padding: 20px 18px; text-align: center; display: none; }
-    .qibla-panel.open { display: block; }
-    .qibla-status { font-size: 17px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
-    .compass-wrap { width: 230px; height: 230px; margin: 0 auto 18px; position: relative; }
-    .compass-circle { width: 100%; height: 100%; border-radius: 50%; border: 2px solid rgba(255,255,255,0.18); background: radial-gradient(circle at center, rgba(255,255,255,0.05), transparent 70%); position: relative; }
-    .compass-n, .compass-s, .compass-e, .compass-w { position: absolute; font-size: 14px; font-weight: 800; color: var(--muted); }
-    .compass-n { top:9px; left:50%; transform:translateX(-50%); color:var(--rose); }
-    .compass-s { bottom:9px; left:50%; transform:translateX(-50%); }
-    .compass-e { right:9px; top:50%; transform:translateY(-50%); }
-    .compass-w { left:9px; top:50%; transform:translateY(-50%); }
-    .phone-pointer { position:absolute; top:-2px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-bottom:15px solid var(--amber); }
-    .qibla-needle { position:absolute; top:50%; left:50%; width:4px; height:38%; background:linear-gradient(to top, var(--green), #fff); border-radius:4px; transform-origin:bottom center; transform:translate(-50%,-100%) rotate(0deg); transition:transform 0.15s linear; }
-    .kaaba-emoji { position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:20px; }
-    .compass-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:10px; height:10px; background:#fff; border-radius:50%; }
-    .qibla-readout { display:flex; justify-content:center; gap:28px; margin-bottom:6px; }
-    .qr-label { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
-    .qr-val   { font-size:22px; font-weight:700; margin-top:3px; }
+    /* Alignment indicator */
+    .align-banner { font-size:22px; font-weight:800; padding:14px; border-radius:12px; margin-bottom:16px; transition:all 0.3s; }
+    .align-banner.aligned { background:rgba(74,222,128,0.18); color:var(--green); }
+    .align-banner.not-aligned { background:rgba(255,255,255,0.06); color:var(--muted); font-size:18px; }
 
-    /* ─── FOOTER ────────────────────────────── */
-    .footer { font-size: 14px; color: var(--muted2); text-align: center; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); line-height: 1.8; }
-    * { touch-action: manipulation; }
+    /* Readout */
+    .qibla-readout { display:flex; justify-content:center; gap:30px; margin:14px 0 6px; }
+    .qr-block { text-align:center; }
+    .qr-label { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+    .qr-val   { font-size:24px; font-weight:800; margin-top:4px; }
+
+    .qibla-instr { font-size:17px; color:var(--muted); line-height:1.65; margin-top:12px; }
+    .qibla-static-note { margin-top:12px; font-size:16px; color:var(--muted); background:rgba(255,255,255,0.05); border-radius:12px; padding:12px 14px; line-height:1.7; }
+
+    /* ── LEGEND ── */
+    .legend { display:flex; gap:18px; flex-wrap:wrap; margin:20px 0 8px; }
+    .legend-item { display:flex; align-items:center; gap:7px; font-size:15px; color:var(--muted); font-weight:600; }
+    .legend-bar { width:14px; height:14px; border-radius:3px; }
+
+    /* ── FOOTER ── */
+    .footer { font-size:15px; color:var(--muted2); text-align:center; margin-top:32px; padding-top:20px; border-top:1px solid var(--border); line-height:1.9; }
   </style>
 </head>
 <body>
@@ -209,9 +220,9 @@
   <div class="loading-text">নামায সময় লোড হচ্ছে…</div>
 </div>
 
-<div class="safe-wrap">
-<div class="container">
+<div class="safe-wrap"><div class="container">
 
+  <!-- HEADER -->
   <div class="header">
     <div class="header-left">
       <div class="app-title">🕌 নামায সময়</div>
@@ -226,211 +237,261 @@
     </div>
   </div>
 
+  <!-- DATE BAR -->
   <div class="date-bar">
     <div>
-      <div class="date-bn"  id="banglaDate">লোড হচ্ছে…</div>
+      <div class="date-bn"   id="banglaDate">লোড হচ্ছে…</div>
       <div class="date-hijri" id="hijriDate">হিজরি তারিখ লোড হচ্ছে…</div>
     </div>
     <div class="loc-pill">📍 ঢাকা</div>
   </div>
 
+  <!-- ERROR -->
   <div class="error-banner" id="errorBanner">
-    ⚠️ সময় লোড করতে সমস্যা হয়েছে।<br>ইন্টারনেট সংযোগ চেক করুন।
+    ⚠️ নামায সময় দেখাতে পারছি না।<br>ইন্টারনেট সংযোগ চালু আছে কিনা দেখুন।
     <br><button class="retry-btn" onclick="fetchInitialTimes()">🔄 আবার চেষ্টা করুন</button>
   </div>
 
+  <!-- HERO CARD -->
   <div class="hero-card mode-between" id="heroCard">
     <div class="hero-live">
       <div class="live-dot"></div>
       <span>এখন চলছে</span>
     </div>
-    <div class="hero-name" id="heroName">লোড হচ্ছে…</div>
-    <div class="hero-time" id="heroTime">—</div>
-    <div class="hero-remaining" id="heroRemaining">অবশিষ্ট সময়: —</div>
-    <div class="progress-track">
-      <div class="progress-fill" id="heroProgress" style="width:0%"></div>
-    </div>
+    <div class="hero-type-badge" id="heroTypeBadge" style="display:none"></div>
+    <div class="hero-name"      id="heroName">লোড হচ্ছে…</div>
+    <div class="hero-time"      id="heroTime">—</div>
+    <div class="hero-remaining" id="heroRemaining">—</div>
+    <div class="progress-track"><div class="progress-fill" id="heroProgress" style="width:0%"></div></div>
   </div>
 
+  <!-- NEXT PRAYER -->
   <div class="next-strip">
     <div>
       <div class="next-label">পরবর্তী নামায</div>
       <div class="next-name" id="nextName">—</div>
+      <div class="next-type" id="nextType">—</div>
       <div class="next-at"   id="nextAt">—</div>
     </div>
-    <div class="next-countdown" id="nextCountdown">—</div>
+    <div class="next-right">
+      <div class="next-cd-label">বাকি আছে</div>
+      <div class="next-countdown" id="nextCountdown">—</div>
+    </div>
   </div>
 
+  <!-- SEHRI / IFTAR -->
   <div class="section-title">সাহরি ও ইফতার</div>
   <div class="si-row" id="siRow">
     <div class="si-card" id="sehriCard">
       <div class="si-card-icon">🌙</div>
       <div class="si-card-title">সাহরি শেষ</div>
       <div class="si-card-time" id="sehriTime">—</div>
-      <div class="day-badge" id="sehriBadge">—</div>
+      <div class="day-badge"    id="sehriBadge">—</div>
     </div>
     <div class="si-card" id="iftarCard">
       <div class="si-card-icon">🌅</div>
       <div class="si-card-title">ইফতার</div>
       <div class="si-card-time" id="iftarTime">—</div>
-      <div class="day-badge" id="iftarBadge">—</div>
+      <div class="day-badge"    id="iftarBadge">—</div>
     </div>
-    <div class="si-alert hidden" id="sehriAlert">
-      ⚠️ সাহরির সময় শেষ হতে চলেছে!
-    </div>
-    <div class="iftar-countdown-row" id="iftarCdRow">
+    <div class="si-alert hidden" id="sehriAlert">⚠️ সাহরির সময় শেষ হতে চলেছে!</div>
+    <div class="iftar-cd-row" id="iftarCdRow">
       <div class="iftar-cd-label" id="iftarCdLabel">ইফতার পর্যন্ত বাকি</div>
-      <div class="iftar-cd-val" id="iftarCd">—</div>
+      <div class="iftar-cd-val"   id="iftarCd">—</div>
     </div>
   </div>
 
-  <div class="schedule-header">
-    <div class="title-wrap">
+  <!-- SCHEDULE SECTION -->
+  <div class="sched-header">
+    <div class="sched-title-row">
       <h3>পূর্ণ নামায তালিকা</h3>
       <span class="day-badge today" id="gridDayBadge">আজ</span>
     </div>
-    <div class="date-controls">
+    <div class="sched-nav-row">
       <button class="date-btn" onclick="changeGridDate(-1)">◀</button>
       <input type="date" class="date-input" id="inpViewDate">
       <button class="date-btn" onclick="changeGridDate(1)">▶</button>
     </div>
   </div>
 
-  <div class="waqt-grid" id="waqtGrid">
+  <!-- Color legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-bar" style="background:var(--amber)"></div>ফরজ নামায</div>
+    <div class="legend-item"><div class="legend-bar" style="background:var(--teal)"></div>নফল নামায</div>
+    <div class="legend-item"><div class="legend-bar" style="background:var(--rose)"></div>নিষিদ্ধ সময়</div>
+  </div>
+
+  <div class="waqt-grid" id="waqtGrid"></div>
+
+  <!-- QIBLA -->
+  <button class="qibla-btn" id="qiblaBtn">🕋 কিবলার দিক দেখুন</button>
+
+  <div class="qibla-panel" id="qiblaPanel">
+    <div class="align-banner not-aligned" id="alignBanner">
+      ফোনটি সমতল করে ধরুন এবং ঘুরান
     </div>
 
-  <button class="qibla-btn" id="qiblaBtn">🕋 লাইভ কিবলা দিক দেখুন</button>
-  <div class="qibla-panel" id="qiblaPanel">
     <div class="compass-wrap">
-      <div class="compass-circle">
-        <div class="phone-pointer"></div>
-        <div class="compass-n">N</div>
-        <div class="compass-s">S</div>
-        <div class="compass-e">E</div>
-        <div class="compass-w">W</div>
+      <div class="compass-ring">
+        <!-- Cardinal labels -->
+        <span class="compass-n">উ</span>
+        <span class="compass-s">দ</span>
+        <span class="compass-e">পূ</span>
+        <span class="compass-w">প</span>
+        <!-- Cross hairs -->
+        <div class="compass-cross-h"></div>
+        <div class="compass-cross-v"></div>
+        <!-- Phone top arrow -->
+        <div class="phone-arrow">
+          <div class="phone-arrow-tri"></div>
+          <div class="phone-arrow-lbl">ফোনের মাথা</div>
+        </div>
+        <!-- Qibla needle -->
         <div class="qibla-needle" id="qiblaNeedle">
-          <div class="kaaba-emoji">🕋</div>
+          <div class="needle-kaaba">🕋</div>
         </div>
         <div class="compass-center"></div>
       </div>
     </div>
+
     <div class="qibla-readout">
-      <div>
+      <div class="qr-block">
         <div class="qr-label">আপনার মুখ</div>
         <div class="qr-val" id="headingVal">—</div>
       </div>
-      <div>
+      <div class="qr-block">
         <div class="qr-label">কিবলা দিক</div>
         <div class="qr-val" id="qiblaBearingVal">—</div>
       </div>
     </div>
-    <div class="qibla-status" id="qiblaStatus">
-      ফোনটি সমতল রেখে ধরুন। সবুজ তীর/কাবা চিহ্নটি স্ক্রিনের উপরে আসলে কিবলামুখী।
+
+    <div class="qibla-instr" id="qiblaInstr">
+      সবুজ তীরটি (🕋) সোজা উপরে উঠলে আপনি কিবলামুখী।
     </div>
+    <div class="qibla-static-note" id="qiblaStaticNote" style="display:none"></div>
   </div>
 
   <div class="footer">
-    ঢাকা · ২৩.৮১° উ, ৯০.৪১° পূ<br>
-    তথ্যসূত্র: Aladhan API · পদ্ধতি: ইসলামিক ফাউন্ডেশন বাংলাদেশ
+    ঢাকা · ২৩.৮১° উত্তর, ৯০.৪১° পূর্ব<br>
+    তথ্যসূত্র: Aladhan API · পদ্ধতি: ইসলামিক ফাউন্ডেশন বাংলাদেশ (কারাচি, হানাফি)
   </div>
 
-</div></div><script>
-// ════════════════════════════════════════════════
-// BANGLA NUMERAL & TIME UTILITIES
-// ════════════════════════════════════════════════
+</div></div>
+
+<script>
+// ════════════════════════════════════════
+// BANGLA UTILITIES
+// ════════════════════════════════════════
 const bn    = n => String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
-const pad   = n => String(n).padStart(2, '0');
+const pad   = n => String(n).padStart(2,'0');
 const bnPad = n => bn(pad(n));
 
 const BN_DAYS   = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
 const BN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 const HIJRI_MO  = ['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জুমাদাল উলা','জুমাদাল উখরা','রজব','শাবান','রমজান','শাওয়াল','যিলক্বদ','যিলহজ'];
 
-function bnDayPart(minFromMidnight) {
-  const h = Math.floor(((minFromMidnight % 1440) + 1440) % 1440 / 60);
-  if (h < 4)  return 'রাত';
-  if (h < 6)  return 'ভোর';
-  if (h < 12) return 'সকাল';
-  if (h < 15) return 'দুপুর';
-  if (h < 18) return 'বিকাল';
-  if (h < 20) return 'সন্ধ্যা';
+// Contextual Bangla time-of-day labels (used in place of AM/PM)
+function bnPeriod(h24) {
+  if (h24 <  4) return 'রাত';
+  if (h24 <  6) return 'ভোর';
+  if (h24 < 12) return 'সকাল';
+  if (h24 < 15) return 'দুপুর';
+  if (h24 < 18) return 'বিকাল';
+  if (h24 < 20) return 'সন্ধ্যা';
   return 'রাত';
 }
 
+// Convert minutes-from-midnight → "বিকাল ০৩:৩০"
 function toTBn(min) {
   const norm = ((Math.round(min) % 1440) + 1440) % 1440;
-  let h = Math.floor(norm / 60);
-  const m = norm % 60;
-  let h12 = h % 12 || 12;
-  return bnDayPart(min) + ' ' + bnPad(h12) + ':' + bnPad(m);
+  const h    = Math.floor(norm / 60);
+  const m    = norm % 60;
+  const h12  = h % 12 || 12;
+  return bnPeriod(h) + ' ' + bnPad(h12) + ':' + bnPad(m);
 }
 
 function durLabel(totalMin) {
   const h = Math.floor(totalMin / 60);
   const m = Math.round(totalMin % 60);
   if (h > 0 && m > 0) return bn(h) + ' ঘণ্টা ' + bn(m) + ' মিনিট';
-  if (h > 0) return bn(h) + ' ঘণ্টা';
+  if (h > 0)           return bn(h) + ' ঘণ্টা';
   return bn(Math.max(0, m)) + ' মিনিট';
 }
 
 const toMin = hhmm => { if (!hhmm) return 0; const [h,m] = hhmm.split(':').map(Number); return h*60+m; };
 
-// ════════════════════════════════════════════════
-// STATE & DATA MANAGEMENT
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
 const LAT = 23.8103, LON = 90.4125;
 let LIVE_WAQTS = [], VIEW_WAQTS = [];
 let todayTimes = null, lastFetchDateStr = null;
 let tomorrowFajrMin = null, tomorrowMaghribMin = null;
-
-// The date explicitly shown in the Grid
 let todayStr = '', viewDateStr = '';
 
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 // BUILD WAQT LIST
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
+/*
+  HANAFI WAQT RULES (IFB / Karachi method):
+  ─────────────────────────────────────────
+  • Fajr             : True dawn → sunrise
+  • Sunrise forbidden: sunrise → sunrise+15 min  (istiwa/makruh)
+  • Ishraq           : sunrise+15 → sunrise+75   (nafl)
+  • Zawal forbidden  : dhuhr-10 → dhuhr          (sun at zenith — ENDS at dhuhr, NOT into dhuhr)
+  • Dhuhr            : dhuhr → asr
+  • Asr              : asr → sunset-10            (ends 10 min before sunset when sun yellows)
+  • Sunset forbidden : sunset-10 → maghrib        (ENDS at maghrib, NOT beyond maghrib)
+  • Maghrib          : maghrib → isha
+  • Isha             : isha → last-third start
+  • Tahajjud         : last-third → tomorrow-fajr (last third of night)
+*/
 function buildWaqts(t, tomFajr) {
   const f  = toMin(t.Fajr),    sr = toMin(t.Sunrise);
   const d  = toMin(t.Dhuhr),   a  = toMin(t.Asr);
   const su = toMin(t.Sunset),  mg = toMin(t.Maghrib);
   const is = toMin(t.Isha),    mid = 1440;
 
-  const zawalS = d - 5,  zawalE = d + 5;
-  const sunS   = su - 5, sunE   = su + 10;
-  const nightLen  = (tomFajr + mid) - is;
+  // ── FIXED: zawal ends AT dhuhr (not 5 min into dhuhr)
+  const zawalS = d - 10, zawalE = d;
+
+  // ── FIXED: sunset forbidden ends AT maghrib (not 10 min past maghrib)
+  const sunS   = su - 10, sunE = mg;
+
+  // Last-third of night for Tahajjud
+  const nightLen   = (tomFajr + mid) - is;
   const tahajStart = is + Math.floor(nightLen * 2 / 3);
 
   return [
-    { key:'fajr',      icon:'🌙', bn:'ফজর',          desc:'ফরজ নামায',         start:f,      end:sr,      type:'prayer'    },
-    // FIX: 15-minute strict forbidden block at Sunrise
-    { key:'sunrise',   icon:'🚫', bn:'নিষিদ্ধ সময়',   desc:'সূর্যোদয়ের সময়',   start:sr,     end:sr+15,   type:'forbidden' },
-    { key:'ishraq',    icon:'🌅', bn:'ইশরাক',         desc:'নফল নামায',         start:sr+15,  end:sr+75,   type:'prayer'    },
-    { key:'zawal',     icon:'🚫', bn:'নিষিদ্ধ সময়',   desc:'যোহরের ঠিক আগে',   start:zawalS, end:zawalE,  type:'forbidden' },
-    { key:'dhuhr',     icon:'☀️', bn:'যোহর',          desc:'ফরজ নামায',         start:d,      end:a,       type:'prayer'    },
-    { key:'asr',       icon:'🌤️', bn:'আসর',           desc:'ফরজ নামায',         start:a,      end:sunS,    type:'prayer'    },
-    { key:'sunset',    icon:'🚫', bn:'নিষিদ্ধ সময়',   desc:'সূর্যাস্তের সময়',  start:sunS,   end:sunE,    type:'forbidden' },
-    { key:'maghrib',   icon:'🌆', bn:'মাগরিব',         desc:'ফরজ নামায',         start:mg,     end:is,      type:'prayer'    },
-    { key:'isha',      icon:'🌌', bn:'ইশা',           desc:'ফরজ নামায',         start:is,     end:tahajStart, type:'prayer' },
-    { key:'tahajjud',  icon:'⭐', bn:'তাহাজ্জুদ',     desc:'নফল নামায',         start:tahajStart, end:tomFajr+mid, type:'prayer' },
+    { key:'fajr',    icon:'🌙', bn:'ফজর',         desc:'ফরজ নামায',           type:'farz',    start:f,         end:sr          },
+    { key:'sunrise', icon:'🚫', bn:'নিষিদ্ধ সময়', desc:'সূর্যোদয়ের সময়',    type:'forb',    start:sr,        end:sr+15       },
+    { key:'ishraq',  icon:'🌅', bn:'ইশরাক',        desc:'নফল নামায',           type:'nafl',    start:sr+15,     end:sr+75       },
+    { key:'zawal',   icon:'🚫', bn:'নিষিদ্ধ সময়', desc:'যোয়াল — যোহরের আগে', type:'forb',    start:zawalS,    end:zawalE      },
+    { key:'dhuhr',   icon:'☀️', bn:'যোহর',         desc:'ফরজ নামায',           type:'farz',    start:d,         end:a           },
+    { key:'asr',     icon:'🌤️', bn:'আসর',          desc:'ফরজ নামায',           type:'farz',    start:a,         end:sunS        },
+    { key:'sunset',  icon:'🚫', bn:'নিষিদ্ধ সময়', desc:'সূর্যাস্তের সময়',    type:'forb',    start:sunS,      end:sunE        },
+    { key:'maghrib', icon:'🌆', bn:'মাগরিব',        desc:'ফরজ নামায',           type:'farz',    start:mg,        end:is          },
+    { key:'isha',    icon:'🌌', bn:'ইশা',           desc:'ফরজ নামায',           type:'farz',    start:is,        end:tahajStart  },
+    { key:'tahajjud',icon:'⭐', bn:'তাহাজ্জুদ',    desc:'নফল — রাতের শেষ তৃতীয়াংশ', type:'nafl', start:tahajStart, end:tomFajr+mid },
   ];
 }
 
-// ════════════════════════════════════════════════
-// API FETCH LOGIC
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
+// API FETCH
+// ════════════════════════════════════════
 async function fetchInitialTimes() {
   document.getElementById('errorBanner').style.display = 'none';
   document.getElementById('loadingScreen').classList.remove('hidden');
 
   const now = new Date();
-  todayStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  todayStr  = now.toLocaleDateString('en-CA',{ timeZone:'Asia/Dhaka' });
   const [yr,mo,dy] = todayStr.split('-');
 
-  const tom = new Date(now.getTime() + 86400000);
-  const tomStr = tom.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  const tom    = new Date(now.getTime() + 86400000);
+  const tomStr = tom.toLocaleDateString('en-CA',{ timeZone:'Asia/Dhaka' });
   const [ty,tm,td] = tomStr.split('-');
 
-  const BASE = 'https://api.aladhan.com/v1/timingsByCity';
+  const BASE   = 'https://api.aladhan.com/v1/timingsByCity';
   const PARAMS = 'city=Dhaka&country=Bangladesh&method=1&school=1';
 
   try {
@@ -441,17 +502,18 @@ async function fetchInitialTimes() {
     const [d, dT] = await Promise.all([r.json(), rT.json()]);
     if (d.code !== 200) throw new Error('API error');
 
-    todayTimes = d.data.timings;
-    tomorrowFajrMin    = toMin(dT.data.timings.Fajr);
-    tomorrowMaghribMin = toMin(dT.data.timings.Maghrib);
+    todayTimes          = d.data.timings;
+    tomorrowFajrMin     = toMin(dT.data.timings.Fajr);
+    tomorrowMaghribMin  = toMin(dT.data.timings.Maghrib);
 
     LIVE_WAQTS = buildWaqts(todayTimes, tomorrowFajrMin);
-    
-    const hijri = d.data.date.hijri;
-    document.getElementById('hijriDate').textContent = bn(hijri.day) + ' ' + HIJRI_MO[+hijri.month.number - 1] + ' ' + bn(hijri.year) + ' হিজরি';
 
-    lastFetchDateStr = todayStr;
-    viewDateStr = todayStr;
+    const hijri = d.data.date.hijri;
+    document.getElementById('hijriDate').textContent =
+      bn(hijri.day) + ' ' + HIJRI_MO[+hijri.month.number - 1] + ' ' + bn(hijri.year) + ' হিজরি';
+
+    lastFetchDateStr  = todayStr;
+    viewDateStr       = todayStr;
     document.getElementById('inpViewDate').value = viewDateStr;
     VIEW_WAQTS = [...LIVE_WAQTS];
     updateGridBadge(viewDateStr);
@@ -472,240 +534,228 @@ async function fetchGridDateWaqts(dateStr) {
     buildWaqtGrid();
     return;
   }
-  
-  document.getElementById('waqtGrid').innerHTML = '<div style="text-align:center; padding:30px; color:var(--muted);">লোড হচ্ছে...</div>';
-  const [y, m, d] = dateStr.split('-');
+  document.getElementById('waqtGrid').innerHTML =
+    '<div style="text-align:center;padding:32px;color:var(--muted);font-size:20px;">লোড হচ্ছে…</div>';
 
-  // Get tomorrow relative to the requested viewDate for Tahajjud limits
-  let dateObj = new Date(y, m - 1, d);
-  dateObj.setDate(dateObj.getDate() + 1);
-  const ty = dateObj.getFullYear();
-  const tm = pad(dateObj.getMonth() + 1);
-  const td = pad(dateObj.getDate());
+  const [y, m, dv] = dateStr.split('-');
+  let d2 = new Date(+y, +m-1, +dv); d2.setDate(d2.getDate()+1);
+  const ty = d2.getFullYear(), tm = pad(d2.getMonth()+1), td = pad(d2.getDate());
 
-  const BASE = 'https://api.aladhan.com/v1/timingsByCity';
+  const BASE   = 'https://api.aladhan.com/v1/timingsByCity';
   const PARAMS = 'city=Dhaka&country=Bangladesh&method=1&school=1';
-
   try {
     const [r, rT] = await Promise.all([
-      fetch(`${BASE}/${d}-${m}-${y}?${PARAMS}`),
+      fetch(`${BASE}/${dv}-${m}-${y}?${PARAMS}`),
       fetch(`${BASE}/${td}-${tm}-${ty}?${PARAMS}`)
     ]);
     const [res, resT] = await Promise.all([r.json(), rT.json()]);
-    const tomFajr = toMin(resT.data.timings.Fajr);
-    VIEW_WAQTS = buildWaqts(res.data.timings, tomFajr);
-    
+    VIEW_WAQTS = buildWaqts(res.data.timings, toMin(resT.data.timings.Fajr));
     updateGridBadge(dateStr);
     buildWaqtGrid();
-  } catch (e) {
-    document.getElementById('waqtGrid').innerHTML = '<div style="text-align:center; padding:30px; color:var(--rose);">⚠️ সময় লোড করতে সমস্যা হয়েছে।</div>';
+  } catch {
+    document.getElementById('waqtGrid').innerHTML =
+      '<div style="text-align:center;padding:32px;color:var(--rose);font-size:20px;">⚠️ সময় লোড হয়নি।</div>';
   }
 }
 
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 // DATE CONTROL HELPERS
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 function updateGridBadge(dateStr) {
   const badge = document.getElementById('gridDayBadge');
-  
-  // Calculate exact string for real-world tomorrow
-  let tObj = new Date(todayStr.split('-')[0], todayStr.split('-')[1]-1, todayStr.split('-')[2]);
-  tObj.setDate(tObj.getDate() + 1);
+  const navLbl = document.getElementById('dateNavLabel');
+
+  let tObj = new Date(+todayStr.split('-')[0], +todayStr.split('-')[1]-1, +todayStr.split('-')[2]);
+  tObj.setDate(tObj.getDate()+1);
   const realTomStr = `${tObj.getFullYear()}-${pad(tObj.getMonth()+1)}-${pad(tObj.getDate())}`;
 
+  const [y,m,dv] = dateStr.split('-');
+  const dLabel = bn(dv) + ' ' + BN_MONTHS[+m-1];
+
   if (dateStr === todayStr) {
-    badge.textContent = 'আজ';
-    badge.className = 'day-badge today';
-    badge.style = '';
+    badge.textContent = 'আজ'; badge.className = 'day-badge today';
+    if (navLbl) navLbl.textContent = 'আজ, ' + dLabel;
   } else if (dateStr === realTomStr) {
-    badge.textContent = 'আগামীকাল';
-    badge.className = 'day-badge tomorrow';
-    badge.style = '';
+    badge.textContent = 'আগামীকাল'; badge.className = 'day-badge tomorrow';
+    if (navLbl) navLbl.textContent = 'আগামীকাল, ' + dLabel;
   } else {
-    const [y, m, d] = dateStr.split('-');
-    badge.textContent = (dateStr < todayStr ? 'অতীত (' : '') + bn(d) + ' ' + BN_MONTHS[m-1] + (dateStr < todayStr ? ')' : '');
-    badge.className = 'day-badge';
-    badge.style.background = 'var(--surface2)';
-    badge.style.color = 'var(--muted)';
+    badge.textContent = dLabel; badge.className = 'day-badge';
+    badge.style.background = 'var(--surface2)'; badge.style.color = 'var(--muted)';
+    if (navLbl) navLbl.textContent = dLabel;
   }
 }
 
-function changeGridDate(daysAdded) {
-  let [y, m, d] = viewDateStr.split('-').map(Number);
-  let dateObj = new Date(y, m - 1, d);
-  dateObj.setDate(dateObj.getDate() + daysAdded);
-  
-  viewDateStr = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+function changeGridDate(n) {
+  let [y,m,dv] = viewDateStr.split('-').map(Number);
+  let obj = new Date(y, m-1, dv); obj.setDate(obj.getDate()+n);
+  viewDateStr = `${obj.getFullYear()}-${pad(obj.getMonth()+1)}-${pad(obj.getDate())}`;
   document.getElementById('inpViewDate').value = viewDateStr;
   fetchGridDateWaqts(viewDateStr);
 }
 
-document.getElementById('inpViewDate').addEventListener('change', (e) => {
-  if (e.target.value) {
-    viewDateStr = e.target.value;
-    fetchGridDateWaqts(viewDateStr);
-  }
+document.getElementById('inpViewDate').addEventListener('change', e => {
+  if (e.target.value) { viewDateStr = e.target.value; fetchGridDateWaqts(viewDateStr); }
 });
 
-// ════════════════════════════════════════════════
-// MAIN LIVE TICK  (Runs every second)
-// ════════════════════════════════════════════════
-let liveCurrentWaqt = null;
-let liveNextWaqt = null;
-let liveNowMin = 0;
+// ════════════════════════════════════════
+// LIVE TICK  — runs every second
+// ════════════════════════════════════════
+let liveCurrent = null, liveNext = null, liveNow = 0;
 
 function updateLiveTick() {
   const now = new Date();
-  
-  const currentLocalStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
-  if (lastFetchDateStr && currentLocalStr !== lastFetchDateStr) { fetchInitialTimes(); return; }
 
-  const dhStr = now.toLocaleTimeString('en-GB', { timeZone:'Asia/Dhaka', hour12:false });
+  // Midnight rollover check
+  const curDateStr = now.toLocaleDateString('en-CA',{ timeZone:'Asia/Dhaka' });
+  if (lastFetchDateStr && curDateStr !== lastFetchDateStr) { fetchInitialTimes(); return; }
+
+  // Clock
+  const dhStr = now.toLocaleTimeString('en-GB',{ timeZone:'Asia/Dhaka', hour12:false });
   const [hh, mm, ss] = dhStr.split(':').map(Number);
   const h12 = hh % 12 || 12;
-  const period = hh < 12 ? 'AM' : 'PM';
-  
   document.getElementById('clockDisplay').textContent = bnPad(h12) + ':' + bnPad(mm);
-  document.getElementById('clockPeriod').textContent  = period;
+  document.getElementById('clockPeriod').textContent  = bnPeriod(hh);
   document.getElementById('clockSec').textContent     = bnPad(ss) + ' সেকেন্ড';
 
-  const dLocal = new Date(now.toLocaleString('en-US', { timeZone:'Asia/Dhaka' }));
-  document.getElementById('banglaDate').textContent = BN_DAYS[dLocal.getDay()] + ', ' + bn(dLocal.getDate()) + ' ' + BN_MONTHS[dLocal.getMonth()] + ' ' + bn(dLocal.getFullYear());
+  // Bangla date
+  const dl = new Date(now.toLocaleString('en-US',{ timeZone:'Asia/Dhaka' }));
+  document.getElementById('banglaDate').textContent =
+    BN_DAYS[dl.getDay()] + ', ' + bn(dl.getDate()) + ' ' + BN_MONTHS[dl.getMonth()] + ' ' + bn(dl.getFullYear());
 
   if (!LIVE_WAQTS.length) return;
-  liveNowMin = hh * 60 + mm + ss / 60;
+  liveNow = hh*60 + mm + ss/60;
 
-  // 1. Calculate REAL current and next waqts from LIVE_WAQTS
-  liveCurrentWaqt = null; liveNextWaqt = null;
+  // ── Find current & next waqt
+  liveCurrent = null; liveNext = null;
   for (const w of LIVE_WAQTS) {
     const s = w.start % 1440, e = w.end % 1440;
-    const active = (s < e) ? (liveNowMin >= s && liveNowMin < e) : (liveNowMin >= s || liveNowMin < e);
-    if (active && !liveCurrentWaqt) liveCurrentWaqt = w;
+    const active = s < e ? (liveNow >= s && liveNow < e) : (liveNow >= s || liveNow < e);
+    if (active && !liveCurrent) liveCurrent = w;
   }
   const sorted = [...LIVE_WAQTS].sort((a,b) => (a.start%1440)-(b.start%1440));
-  for (const w of sorted) { if ((w.start%1440) > liveNowMin) { liveNextWaqt = w; break; } }
-  if (!liveNextWaqt) liveNextWaqt = sorted[0];
+  for (const w of sorted) { if ((w.start%1440) > liveNow) { liveNext = w; break; } }
+  if (!liveNext) liveNext = sorted[0];
 
-  // 2. Update LIVE DASHBOARD UI (Hero Card)
+  // ── Hero card
   const hero = document.getElementById('heroCard');
-  if (liveCurrentWaqt) {
-    hero.className = 'hero-card ' + (liveCurrentWaqt.type === 'forbidden' ? 'mode-forbidden' : 'mode-prayer');
-    document.getElementById('heroName').textContent = liveCurrentWaqt.bn;
-    document.getElementById('heroTime').textContent = toTBn(liveCurrentWaqt.start) + ' — ' + toTBn(liveCurrentWaqt.end);
-
-    const s = liveCurrentWaqt.start % 1440;
-    let e = liveCurrentWaqt.end % 1440;
-    let elapsed = liveNowMin - s, total = e - s;
+  const typeBadge = document.getElementById('heroTypeBadge');
+  if (liveCurrent) {
+    hero.className = 'hero-card ' + (liveCurrent.type === 'forb' ? 'mode-forbidden' : 'mode-prayer');
+    typeBadge.style.display = 'inline-block';
+    typeBadge.textContent = liveCurrent.type === 'farz' ? 'ফরজ নামায' :
+                            liveCurrent.type === 'nafl' ? 'নফল নামায' : 'নিষিদ্ধ সময়';
+    document.getElementById('heroName').textContent      = liveCurrent.bn;
+    document.getElementById('heroTime').textContent      = toTBn(liveCurrent.start) + ' — ' + toTBn(liveCurrent.end);
+    const s = liveCurrent.start % 1440;
+    let e = liveCurrent.end % 1440;
+    let elapsed = liveNow - s, total = e - s;
     if (total < 0) total += 1440;
     if (elapsed < 0) elapsed += 1440;
-    const remaining = Math.max(0, total - elapsed);
-    
-    document.getElementById('heroRemaining').textContent = 'বাকি আছে: ' + durLabel(remaining);
-    document.getElementById('heroProgress').style.width = Math.min(100, elapsed/total*100) + '%';
+    const rem = Math.max(0, total - elapsed);
+    document.getElementById('heroRemaining').textContent = 'বাকি আছে: ' + durLabel(rem);
+    document.getElementById('heroProgress').style.width  = Math.min(100, elapsed/total*100) + '%';
   } else {
     hero.className = 'hero-card mode-between';
-    document.getElementById('heroName').textContent = 'বিরতি';
-    document.getElementById('heroTime').textContent = liveNextWaqt ? 'পরবর্তী: ' + liveNextWaqt.bn : '—';
+    typeBadge.style.display = 'none';
+    document.getElementById('heroName').textContent      = 'বিরতি';
+    document.getElementById('heroTime').textContent      = liveNext ? 'পরবর্তী: ' + liveNext.bn : '—';
     document.getElementById('heroRemaining').textContent = '';
-    document.getElementById('heroProgress').style.width = '0%';
+    document.getElementById('heroProgress').style.width  = '0%';
   }
 
-  // 3. Update LIVE NEXT STRIP
-  if (liveNextWaqt) {
-    document.getElementById('nextName').textContent = liveNextWaqt.bn;
-    document.getElementById('nextAt').textContent   = toTBn(liveNextWaqt.start);
-    let diff = (liveNextWaqt.start % 1440) - liveNowMin;
+  // ── Next strip
+  if (liveNext) {
+    document.getElementById('nextName').textContent = liveNext.bn;
+    document.getElementById('nextType').textContent =
+      liveNext.type === 'farz' ? 'ফরজ নামায' : liveNext.type === 'nafl' ? 'নফল নামায' : 'নিষিদ্ধ সময়';
+    document.getElementById('nextAt').textContent   = toTBn(liveNext.start);
+    let diff = (liveNext.start % 1440) - liveNow;
     if (diff < 0) diff += 1440;
-    const dS = Math.round(diff * 60);
-    document.getElementById('nextCountdown').textContent = bnPad(Math.floor(dS/3600)) + ':' + bnPad(Math.floor((dS%3600)/60)) + ':' + bnPad(dS%60);
+    const dS = Math.round(diff*60);
+    document.getElementById('nextCountdown').textContent =
+      bnPad(Math.floor(dS/3600)) + ':' + bnPad(Math.floor((dS%3600)/60)) + ':' + bnPad(dS%60);
   }
 
-  // 4. Update SEHRI/IFTAR
+  // ── Sehri / Iftar
   if (todayTimes) {
-    const fajrMin = toMin(todayTimes.Fajr);
+    const fajrMin    = toMin(todayTimes.Fajr);
     const maghribMin = toMin(todayTimes.Maghrib);
 
-    let sehriMin, sehriLabel, sehriDiff, sehriWarn;
-    if (liveNowMin < fajrMin) {
-      sehriMin = fajrMin; sehriLabel = 'আজ';
-      sehriDiff = fajrMin - liveNowMin; sehriWarn = sehriDiff < 30;
+    // Sehri
+    let sMin, sLabel, sDiff, sWarn;
+    if (liveNow < fajrMin) {
+      sMin = fajrMin; sLabel = 'আজ'; sDiff = fajrMin - liveNow; sWarn = sDiff < 30;
     } else {
-      sehriMin = tomorrowFajrMin; sehriLabel = 'আগামীকাল';
-      sehriDiff = (tomorrowFajrMin + 1440) - liveNowMin; sehriWarn = false;
+      sMin = tomorrowFajrMin; sLabel = 'আগামীকাল'; sDiff = (tomorrowFajrMin + 1440) - liveNow; sWarn = false;
     }
-    document.getElementById('sehriTime').textContent = toTBn(sehriMin);
-    document.getElementById('sehriBadge').textContent = sehriLabel === 'আজ' ? '✅ আজ' : '📅 আগামীকাল';
-    document.getElementById('sehriBadge').className = 'day-badge ' + (sehriLabel === 'আজ' ? 'today' : 'tomorrow');
-    document.getElementById('sehriCard').className  = 'si-card' + (sehriWarn ? ' si-warn' : '');
-    document.getElementById('sehriTime').className = 'si-card-time' + (sehriWarn ? ' warn-color' : '');
+    document.getElementById('sehriTime').textContent  = toTBn(sMin);
+    document.getElementById('sehriBadge').textContent = sLabel === 'আজ' ? '✅ আজ' : '📅 আগামীকাল';
+    document.getElementById('sehriBadge').className   = 'day-badge ' + (sLabel === 'আজ' ? 'today' : 'tomorrow');
+    document.getElementById('sehriCard').className    = 'si-card' + (sWarn ? ' si-warn' : '');
+    document.getElementById('sehriTime').className    = 'si-card-time' + (sWarn ? ' warn-color' : '');
+    const al = document.getElementById('sehriAlert');
+    if (sWarn) { al.classList.remove('hidden'); al.textContent = '⚠️ সাহরি শেষ হতে ' + durLabel(sDiff) + ' বাকি!'; }
+    else al.classList.add('hidden');
 
-    const alertEl = document.getElementById('sehriAlert');
-    if (sehriWarn) {
-      alertEl.classList.remove('hidden');
-      alertEl.textContent = '⚠️ সাহরি শেষ হতে ' + durLabel(sehriDiff) + ' বাকি!';
-    } else { alertEl.classList.add('hidden'); }
-
-    let iftarMin, iftarLabel, iftarDiff, iftarSoon;
-    if (liveNowMin < maghribMin) {
-      iftarMin = maghribMin; iftarLabel = 'আজ';
-      iftarDiff = maghribMin - liveNowMin; iftarSoon = iftarDiff < 60;
+    // Iftar
+    let iMin, iLabel, iDiff, iSoon;
+    if (liveNow < maghribMin) {
+      iMin = maghribMin; iLabel = 'আজ'; iDiff = maghribMin - liveNow; iSoon = iDiff < 60;
     } else {
-      iftarMin = tomorrowMaghribMin; iftarLabel = 'আগামীকাল';
-      iftarDiff = (tomorrowMaghribMin + 1440) - liveNowMin; iftarSoon = false;
+      iMin = tomorrowMaghribMin; iLabel = 'আগামীকাল'; iDiff = (tomorrowMaghribMin + 1440) - liveNow; iSoon = false;
     }
-    document.getElementById('iftarTime').textContent = toTBn(iftarMin);
-    document.getElementById('iftarBadge').textContent = iftarLabel === 'আজ' ? '✅ আজ' : '📅 আগামীকাল';
-    document.getElementById('iftarBadge').className = 'day-badge ' + (iftarLabel === 'আজ' ? 'today' : 'tomorrow');
-    document.getElementById('iftarCard').className  = 'si-card' + (iftarSoon ? ' si-soon' : '');
-    document.getElementById('iftarTime').className = 'si-card-time' + (iftarSoon ? ' soon-color' : '');
-
-    const iS = Math.round(iftarDiff * 60);
-    document.getElementById('iftarCd').textContent = bnPad(Math.floor(iS/3600)) + ':' + bnPad(Math.floor((iS%3600)/60)) + ':' + bnPad(iS%60);
-    document.getElementById('iftarCdLabel').textContent = iftarLabel === 'আজ' ? 'আজকের ইফতার পর্যন্ত বাকি' : 'আগামীকালের ইফতার পর্যন্ত বাকি';
-    document.getElementById('iftarCdRow').className = 'iftar-countdown-row' + (iftarSoon ? ' soon' : '');
-    document.getElementById('iftarCd').className = 'iftar-cd-val' + (iftarSoon ? ' soon' : '');
+    document.getElementById('iftarTime').textContent  = toTBn(iMin);
+    document.getElementById('iftarBadge').textContent = iLabel === 'আজ' ? '✅ আজ' : '📅 আগামীকাল';
+    document.getElementById('iftarBadge').className   = 'day-badge ' + (iLabel === 'আজ' ? 'today' : 'tomorrow');
+    document.getElementById('iftarCard').className    = 'si-card' + (iSoon ? ' si-soon' : '');
+    document.getElementById('iftarTime').className    = 'si-card-time' + (iSoon ? ' soon-color' : '');
+    const iS = Math.round(iDiff*60);
+    document.getElementById('iftarCd').textContent    =
+      bnPad(Math.floor(iS/3600)) + ':' + bnPad(Math.floor((iS%3600)/60)) + ':' + bnPad(iS%60);
+    document.getElementById('iftarCdLabel').textContent =
+      iLabel === 'আজ' ? 'আজকের ইফতার পর্যন্ত বাকি' : 'আগামীকালের ইফতার পর্যন্ত বাকি';
+    document.getElementById('iftarCdRow').className = 'iftar-cd-row' + (iSoon ? ' soon' : '');
+    document.getElementById('iftarCd').className    = 'iftar-cd-val' + (iSoon ? ' soon' : '');
   }
 
-  // 5. Always Re-render the bottom Grid to keep timelines moving smoothly
   buildWaqtGrid();
 }
 
-// ════════════════════════════════════════════════
-// WAQT GRID BUILDER (Data driven by View Date)
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
+// WAQT GRID
+// ════════════════════════════════════════
 function buildWaqtGrid() {
   if (!VIEW_WAQTS.length) return;
-  const grid = document.getElementById('waqtGrid');
-  const rows = [];
-  
-  const isTodayView = (viewDateStr === todayStr);
-  const gridCurrent = isTodayView ? liveCurrentWaqt : null;
-  const gridNext    = isTodayView ? liveNextWaqt : null;
-
-  const ishaW  = VIEW_WAQTS.find(w => w.key === 'isha');
-  const tahajW = VIEW_WAQTS.find(w => w.key === 'tahajjud');
+  const grid      = document.getElementById('waqtGrid');
+  const isToday   = viewDateStr === todayStr;
+  const gridCur   = isToday ? liveCurrent : null;
+  const gridNxt   = isToday ? liveNext    : null;
+  const ishaW     = VIEW_WAQTS.find(w => w.key === 'isha');
+  const tahajW    = VIEW_WAQTS.find(w => w.key === 'tahajjud');
+  const rows      = [];
 
   for (const w of VIEW_WAQTS) {
     if (w.key === 'isha' || w.key === 'tahajjud') continue;
 
-    const s = w.start % 1440;
-    const isActive = gridCurrent?.key === w.key;
-    const isNext   = !isActive && gridNext?.key === w.key;
-    
-    // Dim past prayers if it's today, OR entirely dim if looking at an old date.
+    const s        = w.start % 1440;
+    const isActive = gridCur?.key === w.key;
+    const isNext   = !isActive && gridNxt?.key === w.key;
     let passed = false;
-    if (viewDateStr < todayStr) passed = true;
-    else if (isTodayView) passed = !isActive && !isNext && s < liveNowMin;
+    if (viewDateStr < todayStr)    passed = true;
+    else if (isToday) passed = !isActive && !isNext && s < liveNow;
 
     let cls = 'waqt-row';
-    if (isActive) cls += w.type === 'forbidden' ? ' forbidden-row' : ' active-row';
+    if (w.type === 'farz') cls += ' farz-row';
+    else if (w.type === 'nafl') cls += ' nafl-row';
+    else cls += ' forb-row';
+    if (isActive) cls += (w.type === 'forb' ? ' forb-active' : ' active-row');
     if (isNext)   cls += ' next-row';
     if (passed)   cls += ' passed';
 
     let tag = '';
-    if (isActive)           tag = `<div class="waqt-tag tag-active">এখন</div>`;
-    else if (isNext)        tag = `<div class="waqt-tag tag-next">পরবর্তী</div>`;
-    else if (w.type==='forbidden') tag = `<div class="waqt-tag tag-forbidden">নিষিদ্ধ</div>`;
+    if (isActive)          tag = `<div class="waqt-tag tag-active">এখন চলছে ✓</div>`;
+    else if (isNext)       tag = `<div class="waqt-tag tag-next">পরবর্তী</div>`;
+    else if (w.type==='forb') tag = `<div class="waqt-tag tag-forb">নিষিদ্ধ</div>`;
 
     rows.push(`
       <div class="${cls}">
@@ -723,49 +773,51 @@ function buildWaqtGrid() {
         </div>
       </div>`);
 
+    // After Maghrib, insert the simplified Isha+Tahajjud night block
     if (w.key === 'maghrib' && ishaW && tahajW) {
-      rows.push(buildNightBridge(ishaW, tahajW, gridCurrent, gridNext, isTodayView));
+      rows.push(buildNightBlock(ishaW, tahajW, gridCur, gridNxt, isToday));
     }
   }
 
   grid.innerHTML = rows.join('');
-  updateNightBridgeCursor(ishaW, tahajW, isTodayView);
 }
 
-// ════════════════════════════════════════════════
-// NIGHT BRIDGE CARD
-// ════════════════════════════════════════════════
-function buildNightBridge(isha, tahaj, currentWaqt, nextWaqt, isTodayView) {
-  const nightStart = isha.start, nightEnd = tahaj.end;
-  const totalNight = nightEnd - nightStart;
-  const ishaPct  = ((tahaj.start - isha.start) / totalNight * 100).toFixed(1);
-  const tahajPct = ((nightEnd - tahaj.start) / totalNight * 100).toFixed(1);
-
-  const isIshaActive  = isTodayView && currentWaqt?.key === 'isha';
-  const isTahajActive = isTodayView && currentWaqt?.key === 'tahajjud';
-  const isIshaNext    = isTodayView && !isIshaActive && nextWaqt?.key === 'isha';
-  const isTahajNext   = isTodayView && !isTahajActive && nextWaqt?.key === 'tahajjud';
+// ════════════════════════════════════════
+// SIMPLIFIED NIGHT BLOCK  (no timeline)
+// ════════════════════════════════════════
+function buildNightBlock(isha, tahaj, gridCur, gridNxt, isToday) {
+  const isIshaActive  = isToday && gridCur?.key === 'isha';
+  const isTahajActive = isToday && gridCur?.key === 'tahajjud';
+  const isIshaNext    = isToday && !isIshaActive && gridNxt?.key === 'isha';
+  const isTahajNext   = isToday && !isTahajActive && gridNxt?.key === 'tahajjud';
 
   let ishaPassed = false, tahajPassed = false;
   if (viewDateStr < todayStr) { ishaPassed = true; tahajPassed = true; }
-  else if (isTodayView) {
-    ishaPassed  = !isIshaActive && !isIshaNext && (isha.start % 1440) < liveNowMin;
-    tahajPassed = !isTahajActive && !isTahajNext && (tahaj.start % 1440) < liveNowMin;
+  else if (isToday) {
+    ishaPassed  = !isIshaActive  && !isIshaNext  && (isha.start  % 1440) < liveNow;
+    tahajPassed = !isTahajActive && !isTahajNext && (tahaj.start % 1440) < liveNow;
   }
 
-  let outerCls = 'night-bridge';
-  if (isIshaActive)  outerCls += ' active-isha';
-  if (isTahajActive) outerCls += ' active-tahaj';
-  if (isIshaNext || isTahajNext) outerCls += ' next-isha';
+  let outerCls = 'night-block';
+  if (isIshaActive)       outerCls += ' active-isha';
+  if (isTahajActive)      outerCls += ' active-tahaj';
+  if (isIshaNext)         outerCls += ' next-isha';
+  if (isTahajNext)        outerCls += ' next-tahaj';
 
-  let ishaRowCls  = 'nb-prayer-row' + (isIshaActive ? ' active-row' : '') + (ishaPassed ? ' passed' : '');
-  let tahajRowCls = 'nb-prayer-row' + (isTahajActive ? ' active-tahaj' : '') + (tahajPassed ? ' passed' : '');
+  const ishaRowCls  = 'nb-row farz-row' +
+    (isIshaActive ? ' active-row'    : '') +
+    (isIshaNext   ? ' next-row'      : '') +
+    (ishaPassed   ? ' passed'        : '');
+  const tahajRowCls = 'nb-row nafl-row' +
+    (isTahajActive ? ' active-tahaj' : '') +
+    (isTahajNext   ? ' next-row'     : '') +
+    (tahajPassed   ? ' passed'       : '');
 
   let ishaTag = '', tahajTag = '';
-  if (isIshaActive)       ishaTag  = `<div class="waqt-tag tag-active">এখন</div>`;
-  else if (isIshaNext)    ishaTag  = `<div class="waqt-tag tag-next">পরবর্তী</div>`;
-  if (isTahajActive)      tahajTag = `<div class="waqt-tag tag-active">এখন</div>`;
-  else if (isTahajNext)   tahajTag = `<div class="waqt-tag tag-next">পরবর্তী</div>`;
+  if (isIshaActive)   ishaTag  = `<div class="waqt-tag tag-active">এখন চলছে ✓</div>`;
+  else if (isIshaNext) ishaTag = `<div class="waqt-tag tag-next">পরবর্তী</div>`;
+  if (isTahajActive)  tahajTag = `<div class="waqt-tag tag-active">এখন চলছে ✓</div>`;
+  else if (isTahajNext) tahajTag = `<div class="waqt-tag tag-next">পরবর্তী</div>`;
 
   return `
     <div class="${outerCls}">
@@ -784,27 +836,12 @@ function buildNightBridge(isha, tahaj, currentWaqt, nextWaqt, isTodayView) {
           <div class="waqt-end">শেষ ${toTBn(tahaj.start)}</div>
         </div>
       </div>
-      <div class="nb-timeline">
-        <div style="position:relative; padding-top:28px;">
-          <div class="nb-bar-wrap">
-            <div class="nb-seg-isha" style="width:${ishaPct}%">ইশা</div>
-            <div class="nb-seg-tahaj" style="width:${tahajPct}%">তাহাজ্জুদ</div>
-            <div class="nb-cursor" id="nbCursor" style="display:none;"></div>
-          </div>
-          <div class="nb-pivot-label" style="left:${ishaPct}%">${toTBn(tahaj.start)} থেকে তাহাজ্জুদ</div>
-        </div>
-        <div class="nb-bar-labels">
-          <span>${toTBn(isha.start)}</span>
-          <span>${toTBn(tahaj.start)}</span>
-          <span>${toTBn(tahaj.end % 1440)}</span>
-        </div>
-      </div>
       <div class="${tahajRowCls}">
         <div class="waqt-left">
           <div class="waqt-icon">⭐</div>
           <div>
             <div class="waqt-bn">তাহাজ্জুদ</div>
-            <div class="waqt-desc">নফল নামায · রাতের শেষ তৃতীয়াংশ</div>
+            <div class="waqt-desc">নফল — রাতের শেষ তৃতীয়াংশ</div>
             ${tahajTag}
           </div>
         </div>
@@ -816,92 +853,114 @@ function buildNightBridge(isha, tahaj, currentWaqt, nextWaqt, isTodayView) {
     </div>`;
 }
 
-function updateNightBridgeCursor(isha, tahaj, isTodayView) {
-  const cursor = document.getElementById('nbCursor');
-  if (!cursor) return;
-  if (!isTodayView || !isha || !tahaj) { cursor.style.display = 'none'; return; }
-
-  const totalNight = tahaj.end - isha.start;
-  let elapsed = liveNowMin - (isha.start % 1440);
-  if (elapsed < 0) elapsed += 1440;
-
-  if (elapsed >= 0 && elapsed <= totalNight) {
-    cursor.style.display = 'block';
-    cursor.style.left    = (elapsed / totalNight * 100) + '%';
-  } else { cursor.style.display = 'none'; }
-}
-
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 // QIBLA COMPASS
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 function computeQiblaBearing(lat, lon) {
-  const r = d => d * Math.PI / 180;
+  const r    = d => d * Math.PI / 180;
   const kLat = r(21.4225), kLon = r(39.8262);
   const phi1 = r(lat), lam1 = r(lon), dL = kLon - lam1;
-  const y = Math.sin(dL) * Math.cos(kLat);
-  const x = Math.cos(phi1)*Math.sin(kLat) - Math.sin(phi1)*Math.cos(kLat)*Math.cos(dL);
+  const y    = Math.sin(dL) * Math.cos(kLat);
+  const x    = Math.cos(phi1)*Math.sin(kLat) - Math.sin(phi1)*Math.cos(kLat)*Math.cos(dL);
   return (Math.atan2(y,x)*180/Math.PI + 360) % 360;
 }
 const QIBLA_BEARING = computeQiblaBearing(LAT, LON);
 
-function compassNameBn(deg) {
+// Direction name in Bangla
+function dirBn(deg) {
   const d = ['উত্তর','উত্তর-পূর্ব','পূর্ব','দক্ষিণ-পূর্ব','দক্ষিণ','দক্ষিণ-পশ্চিম','পশ্চিম','উত্তর-পশ্চিম'];
   return d[Math.round(deg/45) % 8];
 }
+
+// Pre-fill static values
 document.getElementById('qiblaBearingVal').textContent = bn(Math.round(QIBLA_BEARING)) + '°';
+// Show static Qibla bearing on needle (from North, useful without live compass)
+document.getElementById('qiblaNeedle').style.transform =
+  `translate(-50%, -100%) rotate(${QIBLA_BEARING}deg)`;
 
 let compassActive = false;
 
 function handleOrientation(e) {
   let heading;
-  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) heading = e.webkitCompassHeading;
-  else if (e.alpha !== null) heading = 360 - e.alpha;
-  else return;
-
-  const needle = document.getElementById('qiblaNeedle');
-  const rotation = QIBLA_BEARING - heading;
-  needle.style.transform = `translate(-50%, -100%) rotate(${rotation}deg)`;
-  document.getElementById('headingVal').textContent = bn(Math.round(heading)) + '°';
-
-  const diff = Math.abs(((rotation % 360) + 360) % 360);
-  const status = document.getElementById('qiblaStatus');
-  if (diff < 5 || diff > 355) {
-    status.textContent = '✅ আপনি এখন কিবলার দিকে মুখ করে আছেন!';
-    status.style.color = 'var(--green)';
+  // iOS: webkitCompassHeading is 0=North, increases clockwise → true compass
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+    heading = e.webkitCompassHeading;
+  } else if (e.alpha !== null && e.alpha !== undefined) {
+    // Android fallback: alpha=0 when top faces East, CCW
+    heading = 360 - e.alpha;
   } else {
-    status.textContent = 'ফোনটি সমতল রেখে ধরুন। সবুজ তীর কাবা চিহ্ন স্ক্রিনের ঠিক উপরে আসা পর্যন্ত ঘুরুন।';
-    status.style.color = 'var(--muted)';
+    return;
+  }
+
+  const rotation = QIBLA_BEARING - heading;
+  document.getElementById('qiblaNeedle').style.transform =
+    `translate(-50%, -100%) rotate(${rotation}deg)`;
+  document.getElementById('headingVal').textContent = bn(Math.round((heading + 360) % 360)) + '°';
+
+  // Alignment check
+  const diff = Math.abs(((rotation % 360) + 360) % 360);
+  const aligned = diff < 7 || diff > 353;
+  const banner  = document.getElementById('alignBanner');
+  if (aligned) {
+    banner.className = 'align-banner aligned';
+    banner.textContent = '✅ আপনি এখন কিবলামুখী!';
+  } else {
+    banner.className = 'align-banner not-aligned';
+    banner.textContent = '🕋 সবুজ তীরটি সোজা উপরে উঠলে কিবলামুখী হবেন';
   }
 }
 
-function showStaticQibla(msg) {
-  const st = document.getElementById('qiblaStatus');
-  st.style.color = 'var(--muted)';
-  st.innerHTML = (msg ? msg + '<br><br>' : '') + `স্থির তথ্য: ঢাকা থেকে কিবলার দিক <strong>${bn(QIBLA_BEARING.toFixed(1))}°</strong> (${compassNameBn(QIBLA_BEARING)})`;
+function showStaticFallback(msg) {
+  document.getElementById('qiblaInstr').textContent = '';
+  const note = document.getElementById('qiblaStaticNote');
+  note.style.display = 'block';
+  note.innerHTML = (msg ? `<strong>${msg}</strong><br><br>` : '') +
+    `ঢাকা থেকে কিবলার দিক: <strong>${bn(Math.round(QIBLA_BEARING))}° (${dirBn(QIBLA_BEARING)})</strong><br>` +
+    `(উত্তর থেকে ঘড়ির কাঁটার দিকে)<br><br>` +
+    `উপরের কম্পাসে সবুজ তীরটি স্থির কিবলার দিক দেখাচ্ছে।`;
   document.getElementById('headingVal').textContent = '—';
+  document.getElementById('alignBanner').className  = 'align-banner not-aligned';
+  document.getElementById('alignBanner').textContent = 'স্থির তথ্য: ' + dirBn(QIBLA_BEARING) + ' দিকে কিবলা';
 }
 
+// Permission is only requested on button press (iOS 13+ requirement)
 document.getElementById('qiblaBtn').addEventListener('click', async () => {
   const panel = document.getElementById('qiblaPanel');
   if (panel.classList.contains('open')) { panel.classList.remove('open'); return; }
   panel.classList.add('open');
   if (compassActive) return;
-  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    // iOS 13+ — must request permission (only works inside user gesture)
     try {
       const perm = await DeviceOrientationEvent.requestPermission();
-      if (perm === 'granted') { window.addEventListener('deviceorientation', handleOrientation, true); compassActive = true; }
-      else showStaticQibla('⚠️ কম্পাস ব্যবহারের অনুমতি দেওয়া হয়নি।');
-    } catch { showStaticQibla('⚠️ এই ব্রাউজারে কম্পাস সমর্থিত নয়।'); }
+      if (perm === 'granted') {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        compassActive = true;
+        document.getElementById('qiblaStaticNote').style.display = 'none';
+      } else {
+        showStaticFallback('কম্পাস ব্যবহারের অনুমতি দেওয়া হয়নি।');
+      }
+    } catch {
+      showStaticFallback('এই ব্রাউজারে লাইভ কম্পাস চলছে না।');
+    }
   } else if (typeof DeviceOrientationEvent !== 'undefined') {
-    window.addEventListener('deviceorientation', handleOrientation, true); compassActive = true;
-  } else showStaticQibla('⚠️ এই ডিভাইসে কম্পাস সমর্থিত নয়।');
+    // Android or older iOS — no permission needed
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    compassActive = true;
+    document.getElementById('qiblaStaticNote').style.display = 'none';
+  } else {
+    showStaticFallback('এই ডিভাইসে কম্পাস পাওয়া যায়নি।');
+  }
 });
 
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 // BOOT
-// ════════════════════════════════════════════════
+// ════════════════════════════════════════
 fetchInitialTimes().then(() => { setInterval(updateLiveTick, 1000); });
 
+// Prevent accidental double-tap zoom (helps elderly users on iPhone)
 let lastTap = 0;
 document.addEventListener('touchend', e => {
   const now = Date.now();
