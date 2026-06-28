@@ -110,6 +110,7 @@
     .day-badge { display:inline-block; margin-top:7px; font-size:14px; font-weight:700; padding:4px 12px; border-radius:20px; background:rgba(255,255,255,0.12); color:var(--text); }
     .day-badge.today    { background:rgba(74,222,128,0.25); color:var(--green); }
     .day-badge.tomorrow { background:rgba(92,216,208,0.22); color:var(--teal); }
+    .day-badge.other    { background:var(--surface2); color:var(--muted); }
     .si-alert { grid-column:span 2; background:rgba(255,180,0,0.15); border:1px solid rgba(255,180,0,0.45); border-radius:var(--row-r); padding:14px 18px; font-size:19px; font-weight:700; color:var(--gold); display:flex; align-items:center; gap:10px; }
     .si-alert.hidden { display:none; }
     .iftar-cd-row { grid-column:span 2; background:var(--surface); border:1px solid var(--border); border-radius:var(--row-r); padding:16px 20px; display:flex; justify-content:space-between; align-items:center; min-height:70px; }
@@ -289,7 +290,7 @@
       <div class="day-badge"    id="sehriBadge">—</div>
     </div>
     <div class="si-card" id="iftarCard">
-      <div class="si-card-icon">🌅</div>
+      <div class="si-card-icon">🌇</div>
       <div class="si-card-title">ইফতার</div>
       <div class="si-card-time" id="iftarTime">—</div>
       <div class="day-badge"    id="iftarBadge">—</div>
@@ -308,9 +309,10 @@
       <span class="day-badge today" id="gridDayBadge">আজ</span>
     </div>
     <div class="sched-nav-row">
-      <button class="date-btn" onclick="changeGridDate(-1)">◀</button>
+      <button class="date-btn" onclick="changeGridDate(-1)" aria-label="আগের দিন">◀</button>
+      <div class="date-nav-label" id="dateNavLabel">আজ</div>
       <input type="date" class="date-input" id="inpViewDate">
-      <button class="date-btn" onclick="changeGridDate(1)">▶</button>
+      <button class="date-btn" onclick="changeGridDate(1)" aria-label="পরের দিন">▶</button>
     </div>
   </div>
 
@@ -437,14 +439,16 @@ let todayStr = '', viewDateStr = '';
   ─────────────────────────────────────────
   • Fajr             : True dawn → sunrise
   • Sunrise forbidden: sunrise → sunrise+15 min  (istiwa/makruh)
-  • Ishraq           : sunrise+15 → sunrise+75   (nafl)
+  • Ishraq / Chasht  : sunrise+15 → zawal-10     (nafl — runs all the way to Zawal so
+                                                   there's no unlabeled gap during the morning)
   • Zawal forbidden  : dhuhr-10 → dhuhr          (sun at zenith — ENDS at dhuhr, NOT into dhuhr)
   • Dhuhr            : dhuhr → asr
   • Asr              : asr → sunset-10            (ends 10 min before sunset when sun yellows)
   • Sunset forbidden : sunset-10 → maghrib        (ENDS at maghrib, NOT beyond maghrib)
   • Maghrib          : maghrib → isha
   • Isha             : isha → last-third start
-  • Tahajjud         : last-third → tomorrow-fajr (last third of night)
+  • Tahajjud         : last-third → tomorrow-fajr (last third of the NIGHT, measured
+                                                    Maghrib → tomorrow's Fajr, not Isha → Fajr)
 */
 function buildWaqts(t, tomFajr) {
   const f  = toMin(t.Fajr),    sr = toMin(t.Sunrise);
@@ -458,14 +462,23 @@ function buildWaqts(t, tomFajr) {
   // ── FIXED: sunset forbidden ends AT maghrib (not 10 min past maghrib)
   const sunS   = su - 10, sunE = mg;
 
-  // Last-third of night for Tahajjud
-  const nightLen   = (tomFajr + mid) - is;
-  const tahajStart = is + Math.floor(nightLen * 2 / 3);
+  // ── FIXED: the "last third of the night" for Tahajjud must be measured
+  // from Maghrib (sunset) to tomorrow's Fajr — that is the Islamic definition
+  // of "night". The old code measured from Isha instead, which is always
+  // later than Maghrib, so it under-counted the night and pushed Tahajjud's
+  // start later than it should really be.
+  const nightLen   = (tomFajr + mid) - mg;
+  const tahajStart = mg + Math.floor(nightLen * 2 / 3);
 
   return [
     { key:'fajr',    icon:'🌙', bn:'ফজর',         desc:'ফরজ নামায',           type:'farz',    start:f,         end:sr          },
     { key:'sunrise', icon:'🚫', bn:'নিষিদ্ধ সময়', desc:'সূর্যোদয়ের সময়',    type:'forb',    start:sr,        end:sr+15       },
-    { key:'ishraq',  icon:'🌅', bn:'ইশরাক',        desc:'নফল নামায',           type:'nafl',    start:sr+15,     end:sr+75       },
+    // ── FIXED: Ishraq used to end at a fixed sunrise+75 and then there was
+    // *nothing* in the list until Zawal (zawal-10), so the live hero card
+    // fell back to its "no current waqt" state and showed "বিরতি" (break)
+    // for that whole stretch of the late morning instead of Ishraq/Chasht.
+    // Ishraq now runs continuously until Zawal begins, closing that gap.
+    { key:'ishraq',  icon:'🌅', bn:'ইশরাক',        desc:'নফল — ইশরাক ও চাশতের সময়', type:'nafl', start:sr+15,     end:zawalS      },
     { key:'zawal',   icon:'🚫', bn:'নিষিদ্ধ সময়', desc:'যোয়াল — যোহরের আগে', type:'forb',    start:zawalS,    end:zawalE      },
     { key:'dhuhr',   icon:'☀️', bn:'যোহর',         desc:'ফরজ নামায',           type:'farz',    start:d,         end:a           },
     { key:'asr',     icon:'🌤️', bn:'আসর',          desc:'ফরজ নামায',           type:'farz',    start:a,         end:sunS        },
@@ -479,9 +492,13 @@ function buildWaqts(t, tomFajr) {
 // ════════════════════════════════════════
 // API FETCH
 // ════════════════════════════════════════
-async function fetchInitialTimes() {
+async function fetchInitialTimes(silent = false) {
   document.getElementById('errorBanner').style.display = 'none';
-  document.getElementById('loadingScreen').classList.remove('hidden');
+  // ── FIXED: only show the full-screen spinner for the initial load / manual
+  // retry. The automatic midnight refresh now calls this with silent=true so
+  // the clock and existing times stay visible while new data loads quietly
+  // in the background, instead of the whole screen blanking out every night.
+  if (!silent) document.getElementById('loadingScreen').classList.remove('hidden');
 
   const now = new Date();
   todayStr  = now.toLocaleDateString('en-CA',{ timeZone:'Asia/Dhaka' });
@@ -549,10 +566,17 @@ async function fetchGridDateWaqts(dateStr) {
       fetch(`${BASE}/${td}-${tm}-${ty}?${PARAMS}`)
     ]);
     const [res, resT] = await Promise.all([r.json(), rT.json()]);
+
+    // ── FIXED: if the user tapped ◀/▶ again before this request finished,
+    // viewDateStr has already moved on. Applying this now-stale response
+    // would silently show the wrong day's prayer times. Discard it.
+    if (dateStr !== viewDateStr) return;
+
     VIEW_WAQTS = buildWaqts(res.data.timings, toMin(resT.data.timings.Fajr));
     updateGridBadge(dateStr);
     buildWaqtGrid();
   } catch {
+    if (dateStr !== viewDateStr) return;
     document.getElementById('waqtGrid').innerHTML =
       '<div style="text-align:center;padding:32px;color:var(--rose);font-size:20px;">⚠️ সময় লোড হয়নি।</div>';
   }
@@ -579,8 +603,7 @@ function updateGridBadge(dateStr) {
     badge.textContent = 'আগামীকাল'; badge.className = 'day-badge tomorrow';
     if (navLbl) navLbl.textContent = 'আগামীকাল, ' + dLabel;
   } else {
-    badge.textContent = dLabel; badge.className = 'day-badge';
-    badge.style.background = 'var(--surface2)'; badge.style.color = 'var(--muted)';
+    badge.textContent = dLabel; badge.className = 'day-badge other';
     if (navLbl) navLbl.textContent = dLabel;
   }
 }
@@ -605,11 +628,8 @@ let liveCurrent = null, liveNext = null, liveNow = 0;
 function updateLiveTick() {
   const now = new Date();
 
-  // Midnight rollover check
-  const curDateStr = now.toLocaleDateString('en-CA',{ timeZone:'Asia/Dhaka' });
-  if (lastFetchDateStr && curDateStr !== lastFetchDateStr) { fetchInitialTimes(); return; }
-
-  // Clock
+  // Clock — updated first so it never visibly freezes, even at midnight
+  // while fresh data is being fetched in the background.
   const dhStr = now.toLocaleTimeString('en-GB',{ timeZone:'Asia/Dhaka', hour12:false });
   const [hh, mm, ss] = dhStr.split(':').map(Number);
   const h12 = hh % 12 || 12;
@@ -621,6 +641,12 @@ function updateLiveTick() {
   const dl = new Date(now.toLocaleString('en-US',{ timeZone:'Asia/Dhaka' }));
   document.getElementById('banglaDate').textContent =
     BN_DAYS[dl.getDay()] + ', ' + bn(dl.getDate()) + ' ' + BN_MONTHS[dl.getMonth()] + ' ' + bn(dl.getFullYear());
+
+  // ── FIXED: midnight rollover now refetches silently (no full-screen
+  // spinner) so today's already-visible times/clock don't disappear for
+  // the few seconds it takes the new day's data to load.
+  const curDateStr = now.toLocaleDateString('en-CA',{ timeZone:'Asia/Dhaka' });
+  if (lastFetchDateStr && curDateStr !== lastFetchDateStr) { fetchInitialTimes(true); return; }
 
   if (!LIVE_WAQTS.length) return;
   liveNow = hh*60 + mm + ss/60;
